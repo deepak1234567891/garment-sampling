@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_URL = '/api'
+const API_URL = 'https://garment-sampling-1.onrender.com'
 
 export const authService = {
   login: (username, password) => {
@@ -13,9 +13,9 @@ export const authService = {
       },
     })
   },
-  
+
   register: (userData) => axios.post(`${API_URL}/auth/register`, userData),
-  
+
   getMe: () => {
     const token = localStorage.getItem('token')
     return axios.get(`${API_URL}/auth/me`, {

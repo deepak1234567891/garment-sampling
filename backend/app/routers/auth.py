@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.schemas.user import UserCreate, UserResponse, Token
+from app.schemas.user import UserCreate, UserResponse, Token, LoginRequest
 from app.repositories.user_repository import UserRepository
 from app.auth.security import verify_password, create_access_token
 from app.auth.dependencies import get_current_active_user
@@ -58,11 +58,11 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.post("/login-json", response_model=Token)
-def login_json(username: str, password: str, db: Session = Depends(get_db)):
+def login_json(login_data: LoginRequest, db: Session = Depends(get_db)):
     """Simple JSON login endpoint for easier testing"""
-    logger.info(f"JSON Login attempt for username: {username}")
+    logger.info(f"JSON Login attempt for username: {login_data.username}")
     user_repo = UserRepository(db)
-    user = user_repo.get_by_username(username)
+    user = user_repo.get_by_username(login_data.username)
 
     if not user:
         logger.error("User not found")
@@ -71,7 +71,7 @@ def login_json(username: str, password: str, db: Session = Depends(get_db)):
             detail="User not found",
         )
 
-    if not verify_password(password, user.password_hash):
+    if not verify_password(login_data.password, user.password_hash):
         logger.error("Incorrect password")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

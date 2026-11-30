@@ -30,9 +30,10 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 @router.post("/login", response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     logger.info(f"Login attempt for username: {form_data.username}")
+    logger.info(f"Password received: {form_data.password}")
     user_repo = UserRepository(db)
     user = user_repo.get_by_username(form_data.username)
-    
+
     logger.info(f"User found: {user is not None}")
     if not user:
         logger.error("User not found")
@@ -40,8 +41,9 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",
         )
-    
+
     logger.info(f"User details - username: {user.username}, is_active: {user.is_active}, role: {user.role}")
+    logger.info(f"Stored password hash: {user.password_hash[:20]}...")
     logger.info(f"Verifying password for user: {user.username}")
     if not verify_password(form_data.password, user.password_hash):
         logger.error("Incorrect password")
@@ -49,7 +51,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect password",
         )
-    
+
     logger.info("Creating access token")
     access_token = create_access_token(data={"sub": user.username})
     logger.info("Login successful")

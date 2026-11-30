@@ -72,3 +72,34 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+@app.post("/seed-admin")
+def seed_admin_endpoint():
+    """Debug endpoint to manually seed admin user"""
+    from app.database import SessionLocal
+    from app.models.user import User
+    from app.auth.security import get_password_hash
+
+    db = SessionLocal()
+    try:
+        admin = db.query(User).filter(User.username == "admin").first()
+        if not admin:
+            admin_user = User(
+                employee_id="EMP001",
+                full_name="System Administrator",
+                username="admin",
+                email="admin@garment.com",
+                password_hash=get_password_hash("admin123"),
+                role="MANAGER",
+                is_active=True
+            )
+            db.add(admin_user)
+            db.commit()
+            return {"status": "success", "message": "Admin user created"}
+        else:
+            return {"status": "exists", "message": "Admin user already exists"}
+    except Exception as e:
+        db.rollback()
+        return {"status": "error", "message": str(e)}
+    finally:
+        db.close()

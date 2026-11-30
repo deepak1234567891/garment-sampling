@@ -1,3 +1,4 @@
+// Garment Sampling Management System - Production Deployment
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from './routes/ProtectedRoute'
 import LoginPage from './pages/LoginPage'

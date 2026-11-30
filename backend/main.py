@@ -73,7 +73,7 @@ def root():
 def health_check():
     return {"status": "healthy"}
 
-@app.post("/seed-admin")
+@app.get("/seed-admin")
 def seed_admin_endpoint():
     """Debug endpoint to manually seed admin user"""
     from app.database import SessionLocal

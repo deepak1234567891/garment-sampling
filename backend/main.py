@@ -1,10 +1,40 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.database import engine, Base
+from app.database import engine, Base, SessionLocal
 from app.routers import auth, sampling, merchant, buyer, dashboard, reports, sampling_indent, sampling_record_new
+from app.models.user import User
+from app.auth.security import get_password_hash
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
+
+# Seed default admin user if not exists
+def seed_admin_user():
+    db = SessionLocal()
+    try:
+        admin = db.query(User).filter(User.username == "admin").first()
+        if not admin:
+            admin_user = User(
+                employee_id="EMP001",
+                full_name="System Administrator",
+                username="admin",
+                email="admin@garment.com",
+                password_hash=get_password_hash("admin123"),
+                role="MANAGER",
+                is_active=True
+            )
+            db.add(admin_user)
+            db.commit()
+            print("Created default admin user")
+        else:
+            print("Admin user already exists")
+    except Exception as e:
+        print(f"Error seeding admin user: {e}")
+        db.rollback()
+    finally:
+        db.close()
+
+seed_admin_user()
 
 app = FastAPI(
     title="Garment Sampling Management System API",

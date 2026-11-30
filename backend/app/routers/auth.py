@@ -57,6 +57,31 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     logger.info("Login successful")
     return {"access_token": access_token, "token_type": "bearer"}
 
+@router.post("/login-json", response_model=Token)
+def login_json(username: str, password: str, db: Session = Depends(get_db)):
+    """Simple JSON login endpoint for easier testing"""
+    logger.info(f"JSON Login attempt for username: {username}")
+    user_repo = UserRepository(db)
+    user = user_repo.get_by_username(username)
+
+    if not user:
+        logger.error("User not found")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found",
+        )
+
+    if not verify_password(password, user.password_hash):
+        logger.error("Incorrect password")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password",
+        )
+
+    access_token = create_access_token(data={"sub": user.username})
+    logger.info("JSON Login successful")
+    return {"access_token": access_token, "token_type": "bearer"}
+
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_active_user)):
     return current_user

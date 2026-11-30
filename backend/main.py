@@ -97,9 +97,33 @@ def seed_admin_endpoint():
             db.commit()
             return {"status": "success", "message": "Admin user created"}
         else:
-            return {"status": "exists", "message": "Admin user already exists"}
+            # Reset password to ensure it's correct
+            admin.password_hash = get_password_hash("admin123")
+            db.commit()
+            return {"status": "reset", "message": "Admin password reset"}
     except Exception as e:
         db.rollback()
         return {"status": "error", "message": str(e)}
+    finally:
+        db.close()
+
+@app.get("/check-admin")
+def check_admin():
+    """Check admin user details"""
+    from app.database import SessionLocal
+    from app.models.user import User
+
+    db = SessionLocal()
+    try:
+        admin = db.query(User).filter(User.username == "admin").first()
+        if admin:
+            return {
+                "username": admin.username,
+                "is_active": admin.is_active,
+                "role": admin.role,
+                "password_hash_prefix": admin.password_hash[:20] if admin.password_hash else None
+            }
+        else:
+            return {"error": "Admin not found"}
     finally:
         db.close()

@@ -34,12 +34,22 @@ export const AuthProvider = ({ children }) => {
   }
 
   const login = async (username, password) => {
-    const response = await axios.get('https://garment-sampling-1.onrender.com/auth/test-login', {
-      params: { username, password }
-    })
-    localStorage.setItem('token', response.data.access_token)
-    await fetchUser()
-    return response.data
+    try {
+      const response = await axios.get('https://garment-sampling-1.onrender.com/auth/test-login', {
+        params: { username, password }
+      })
+      console.log('Login response:', response.data)
+      if (response.data.success) {
+        localStorage.setItem('token', response.data.access_token)
+        await fetchUser()
+        return response.data
+      } else {
+        throw new Error(response.data.error || 'Login failed')
+      }
+    } catch (error) {
+      console.error('Login error:', error)
+      throw error
+    }
   }
 
   const logout = () => {

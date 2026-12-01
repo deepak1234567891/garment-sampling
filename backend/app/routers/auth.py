@@ -28,11 +28,12 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     return user_repo.create(user)
 
 @router.post("/login", response_model=Token)
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    logger.info(f"Login attempt for username: {form_data.username}")
-    logger.info(f"Password received: {form_data.password}")
+def login(login_data: LoginRequest, db: Session = Depends(get_db)):
+    """Login endpoint accepting JSON instead of form data"""
+    logger.info(f"Login attempt for username: {login_data.username}")
+    logger.info(f"Password received: {login_data.password}")
     user_repo = UserRepository(db)
-    user = user_repo.get_by_username(form_data.username)
+    user = user_repo.get_by_username(login_data.username)
 
     logger.info(f"User found: {user is not None}")
     if not user:
@@ -45,7 +46,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     logger.info(f"User details - username: {user.username}, is_active: {user.is_active}, role: {user.role}")
     logger.info(f"Stored password hash: {user.password_hash[:20]}...")
     logger.info(f"Verifying password for user: {user.username}")
-    if not verify_password(form_data.password, user.password_hash):
+    if not verify_password(login_data.password, user.password_hash):
         logger.error("Incorrect password")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

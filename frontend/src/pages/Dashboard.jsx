@@ -44,6 +44,10 @@ export default function Dashboard() {
       setStatusData(statusRes.data || [])
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error)
+      setSummary({ total_requests: 0, today_requests: 0, pending_samples: 0, in_progress_samples: 0, completed_samples: 0, overdue_samples: 0 })
+      setMonthlyData([])
+      setMerchantData([])
+      setStatusData([])
     } finally {
       setLoading(false)
     }

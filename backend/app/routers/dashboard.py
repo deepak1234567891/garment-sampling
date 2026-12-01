@@ -6,14 +6,12 @@ from app.schemas.dashboard import DashboardSummary, MonthlyData, MerchantWiseDat
 from app.models.sampling_record import SamplingRecord
 from app.models.merchant import Merchant
 from app.models.buyer import Buyer
-from app.auth.dependencies import get_current_active_user
-from app.models.user import User
 from datetime import date, datetime
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 @router.get("/summary", response_model=DashboardSummary)
-def get_dashboard_summary(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+def get_dashboard_summary(db: Session = Depends(get_db)):
     today = date.today()
     
     total_requests = db.query(func.count(SamplingRecord.id)).scalar()
@@ -43,7 +41,7 @@ def get_dashboard_summary(db: Session = Depends(get_db), current_user: User = De
     )
 
 @router.get("/monthly", response_model=list[MonthlyData])
-def get_monthly_data(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+def get_monthly_data(db: Session = Depends(get_db)):
     results = db.query(
         extract('year', SamplingRecord.request_received).label('year'),
         extract('month', SamplingRecord.request_received).label('month'),
@@ -64,7 +62,7 @@ def get_monthly_data(db: Session = Depends(get_db), current_user: User = Depends
     return data
 
 @router.get("/merchant-wise", response_model=list[MerchantWiseData])
-def get_merchant_wise_data(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+def get_merchant_wise_data(db: Session = Depends(get_db)):
     results = db.query(
         SamplingRecord.merchant_id,
         func.count(SamplingRecord.id).label('count')
@@ -80,7 +78,7 @@ def get_merchant_wise_data(db: Session = Depends(get_db), current_user: User = D
     return data
 
 @router.get("/buyer-wise", response_model=list[BuyerWiseData])
-def get_buyer_wise_data(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+def get_buyer_wise_data(db: Session = Depends(get_db)):
     results = db.query(
         SamplingRecord.buyer_id,
         func.count(SamplingRecord.id).label('count')
@@ -96,7 +94,7 @@ def get_buyer_wise_data(db: Session = Depends(get_db), current_user: User = Depe
     return data
 
 @router.get("/status-wise", response_model=list[StatusWiseData])
-def get_status_wise_data(db: Session = Depends(get_db), current_user: User = Depends(get_current_active_user)):
+def get_status_wise_data(db: Session = Depends(get_db)):
     results = db.query(
         SamplingRecord.status,
         func.count(SamplingRecord.id).label('count')

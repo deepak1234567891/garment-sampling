@@ -4,10 +4,8 @@ const API_URL = 'https://garment-sampling-1.onrender.com'
 
 export const authService = {
   login: (username, password) => {
-    return axios.post(`${API_URL}/auth/login-json`, { username, password }, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
+    return axios.get(`${API_URL}/auth/test-login`, {
+      params: { username, password }
     })
   },
 

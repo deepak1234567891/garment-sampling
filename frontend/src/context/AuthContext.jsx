@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }) => {
   const fetchUser = async () => {
     try {
       const token = localStorage.getItem('token')
-      const response = await axios.get('/api/auth/me', {
+      const response = await axios.get('https://garment-sampling-1.onrender.com/auth/me', {
         headers: { Authorization: `Bearer ${token}` }
       })
       setUser(response.data)
@@ -34,14 +34,8 @@ export const AuthProvider = ({ children }) => {
   }
 
   const login = async (username, password) => {
-    const formData = new URLSearchParams()
-    formData.append('username', username)
-    formData.append('password', password)
-    
-    const response = await axios.post('/api/auth/login', formData, {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
+    const response = await axios.get('https://garment-sampling-1.onrender.com/auth/test-login', {
+      params: { username, password }
     })
     localStorage.setItem('token', response.data.access_token)
     await fetchUser()

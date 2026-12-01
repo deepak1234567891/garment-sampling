@@ -1,7 +1,5 @@
 // Garment Sampling Management System - Production Deployment
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import ProtectedRoute from './routes/ProtectedRoute'
-import LoginPage from './pages/LoginPage'
 import Dashboard from './pages/Dashboard'
 import SamplingIndent from './pages/SamplingIndent'
 import SamplingRecords from './pages/SamplingRecords'
@@ -17,8 +15,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+        <Route path="/" element={<MainLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="sampling-indent" element={<SamplingIndent />} />

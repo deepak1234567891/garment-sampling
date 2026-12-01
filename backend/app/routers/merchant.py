@@ -3,16 +3,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.merchant import MerchantCreate, MerchantUpdate, MerchantResponse
 from app.repositories.merchant_repository import MerchantRepository
-from app.auth.dependencies import require_manager
-from app.models.user import User
 
 router = APIRouter(prefix="/merchants", tags=["Merchants"])
 
 @router.post("/", response_model=MerchantResponse, status_code=201)
 def create_merchant(
     merchant: MerchantCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = MerchantRepository(db)
     return repo.create(merchant)
@@ -41,8 +38,7 @@ def get_merchant(
 def update_merchant(
     merchant_id: int,
     merchant_update: MerchantUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = MerchantRepository(db)
     merchant = repo.update(merchant_id, merchant_update)

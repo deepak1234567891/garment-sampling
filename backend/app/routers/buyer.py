@@ -3,16 +3,13 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.buyer import BuyerCreate, BuyerUpdate, BuyerResponse
 from app.repositories.buyer_repository import BuyerRepository
-from app.auth.dependencies import require_manager
-from app.models.user import User
 
 router = APIRouter(prefix="/buyers", tags=["Buyers"])
 
 @router.post("/", response_model=BuyerResponse, status_code=201)
 def create_buyer(
     buyer: BuyerCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = BuyerRepository(db)
     return repo.create(buyer)
@@ -44,8 +41,7 @@ def get_buyer(
 def update_buyer(
     buyer_id: int,
     buyer_update: BuyerUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = BuyerRepository(db)
     buyer = repo.update(buyer_id, buyer_update)

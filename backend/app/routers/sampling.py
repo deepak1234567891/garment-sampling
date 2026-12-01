@@ -4,8 +4,6 @@ from typing import Optional
 from app.database import get_db
 from app.schemas.sampling import SamplingRecordCreate, SamplingRecordUpdate, SamplingRecordResponse, SamplingRecordListResponse, SamplingRecordPaginatedResponse
 from app.repositories.sampling_repository import SamplingRepository
-from app.auth.dependencies import get_current_active_user, require_manager
-from app.models.user import User
 from datetime import date
 
 router = APIRouter(prefix="/sampling", tags=["Sampling Records"])
@@ -13,11 +11,10 @@ router = APIRouter(prefix="/sampling", tags=["Sampling Records"])
 @router.post("/", response_model=SamplingRecordResponse, status_code=201)
 def create_sampling_record(
     record: SamplingRecordCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingRepository(db)
-    return repo.create(record, created_by=current_user.id)
+    return repo.create(record, created_by=1)
 
 @router.get("/", response_model=SamplingRecordPaginatedResponse)
 def get_sampling_records(
@@ -32,8 +29,7 @@ def get_sampling_records(
     status: Optional[str] = None,
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingRepository(db)
     records, total = repo.get_all(
@@ -78,8 +74,7 @@ def get_sampling_records(
 @router.get("/{record_id}", response_model=SamplingRecordResponse)
 def get_sampling_record(
     record_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingRepository(db)
     record = repo.get_by_id(record_id)
@@ -91,11 +86,10 @@ def get_sampling_record(
 def update_sampling_record(
     record_id: int,
     record_update: SamplingRecordUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingRepository(db)
-    record = repo.update(record_id, record_update, updated_by=current_user.id)
+    record = repo.update(record_id, record_update, updated_by=1)
     if not record:
         raise HTTPException(status_code=404, detail="Sampling record not found")
     return record
@@ -103,8 +97,7 @@ def update_sampling_record(
 @router.delete("/{record_id}")
 def delete_sampling_record(
     record_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingRepository(db)
     success = repo.delete(record_id)

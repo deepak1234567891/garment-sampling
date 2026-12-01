@@ -8,8 +8,6 @@ from app.schemas.sampling_indent import (
     SamplingIndentItemCreate, SamplingIndentItemUpdate, SamplingIndentItemResponse
 )
 from app.repositories.sampling_indent_repository import SamplingIndentRepository
-from app.auth.dependencies import get_current_active_user, require_manager
-from app.models.user import User
 from datetime import date
 
 router = APIRouter(prefix="/sampling-indents", tags=["Sampling Indents"])
@@ -17,11 +15,10 @@ router = APIRouter(prefix="/sampling-indents", tags=["Sampling Indents"])
 @router.post("/", response_model=SamplingIndentResponse, status_code=201)
 def create_sampling_indent(
     indent: SamplingIndentCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
-    return repo.create(indent, created_by=current_user.id)
+    return repo.create(indent, created_by=1)
 
 @router.get("/", response_model=SamplingIndentPaginatedResponse)
 def get_sampling_indents(
@@ -31,8 +28,7 @@ def get_sampling_indents(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
     search: Optional[str] = None,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
     records, total = repo.get_all(
@@ -63,8 +59,7 @@ def get_sampling_indents(
 @router.get("/{indent_id}", response_model=SamplingIndentResponse)
 def get_sampling_indent(
     indent_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
     record = repo.get_by_id(indent_id)
@@ -118,11 +113,10 @@ def get_sampling_indent(
 def update_sampling_indent(
     indent_id: int,
     indent_update: SamplingIndentUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
-    record = repo.update(indent_id, indent_update, updated_by=current_user.id)
+    record = repo.update(indent_id, indent_update, updated_by=1)
     if not record:
         raise HTTPException(status_code=404, detail="Sampling indent not found")
     return record
@@ -130,8 +124,7 @@ def update_sampling_indent(
 @router.delete("/{indent_id}")
 def delete_sampling_indent(
     indent_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
     success = repo.delete(indent_id)
@@ -144,8 +137,7 @@ def delete_sampling_indent(
 def add_indent_item(
     indent_id: int,
     item: SamplingIndentItemCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
     try:
@@ -157,8 +149,7 @@ def add_indent_item(
 def update_indent_item(
     item_id: int,
     item_update: SamplingIndentItemUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
     item = repo.update_item(item_id, item_update)
@@ -169,8 +160,7 @@ def update_indent_item(
 @router.delete("/items/{item_id}")
 def delete_indent_item(
     item_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_manager)
+    db: Session = Depends(get_db)
 ):
     repo = SamplingIndentRepository(db)
     success = repo.delete_item(item_id)

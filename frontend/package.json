@@ -1,6 +1,6 @@
 {
   "name": "garment-sampling-frontend",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Garment Sampling Management System Frontend",
   "main": "index.js",
   "scripts": {

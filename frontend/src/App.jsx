@@ -16,7 +16,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<MainLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route index element={<Dashboard />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="sampling-indent" element={<SamplingIndent />} />
           <Route path="sampling-records" element={<SamplingRecords />} />
@@ -30,6 +30,7 @@ function App() {
           <Route path="sampling-records-new/:id/edit" element={<SamplingRecordNewForm />} />
           <Route path="merchants" element={<Merchants />} />
           <Route path="buyers" element={<Buyers />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -94,10 +94,33 @@ def test_login(username: str, password: str, db: Session = Depends(get_db)):
         return {"error": "User not found", "username": username}
 
     if not verify_password(password, user.password_hash):
-        return {"error": "Incorrect password", "username": username}
+        return {"error": "Incorrect password", "username": username, "stored_hash": user.password_hash[:20]}
 
     access_token = create_access_token(data={"sub": user.username})
     return {"success": True, "username": username, "access_token": access_token, "token_type": "bearer"}
+
+@router.get("/verify-password")
+def verify_password_debug(username: str, password: str, db: Session = Depends(get_db)):
+    """Debug endpoint to verify password hash"""
+    from app.auth.security import get_password_hash
+    user_repo = UserRepository(db)
+    user = user_repo.get_by_username(username)
+
+    if not user:
+        return {"error": "User not found"}
+
+    stored_hash = user.password_hash
+    is_valid = verify_password(password, stored_hash)
+    new_hash = get_password_hash(password)
+
+    return {
+        "username": username,
+        "password_tested": password,
+        "stored_hash": stored_hash,
+        "is_valid": is_valid,
+        "new_hash_for_tested_password": new_hash,
+        "hashes_match": stored_hash == new_hash
+    }
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_active_user)):

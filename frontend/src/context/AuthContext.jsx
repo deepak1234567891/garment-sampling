@@ -6,32 +6,8 @@ const AuthContext = createContext(null)
 export const useAuth = () => useContext(AuthContext)
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const token = localStorage.getItem('token')
-    if (token) {
-      fetchUser()
-    } else {
-      setLoading(false)
-    }
-  }, [])
-
-  const fetchUser = async () => {
-    try {
-      const token = localStorage.getItem('token')
-      const response = await axios.get('https://garment-sampling-1.onrender.com/auth/me', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      setUser(response.data)
-    } catch (error) {
-      localStorage.removeItem('token')
-      setUser(null)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [user, setUser] = useState({ full_name: 'Admin User', role: 'MANAGER' })
+  const [loading, setLoading] = useState(false)
 
   const login = async (username, password) => {
     try {
@@ -41,7 +17,6 @@ export const AuthProvider = ({ children }) => {
       console.log('Login response:', response.data)
       if (response.data.success) {
         localStorage.setItem('token', response.data.access_token)
-        await fetchUser()
         return response.data
       } else {
         throw new Error(response.data.error || 'Login failed')
@@ -54,7 +29,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem('token')
-    setUser(null)
+    setUser({ full_name: 'Admin User', role: 'MANAGER' })
   }
 
   const value = {
@@ -62,7 +37,6 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     logout,
-    fetchUser,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

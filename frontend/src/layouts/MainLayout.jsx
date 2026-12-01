@@ -53,7 +53,7 @@ export default function MainLayout() {
 
   const handleLogout = () => {
     logout()
-    navigate('/login')
+    navigate('/dashboard')
   }
 
   const drawer = (

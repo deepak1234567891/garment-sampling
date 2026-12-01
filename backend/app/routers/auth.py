@@ -82,6 +82,22 @@ def login_json(login_data: LoginRequest, db: Session = Depends(get_db)):
     logger.info("JSON Login successful")
     return {"access_token": access_token, "token_type": "bearer"}
 
+@router.get("/test-login")
+def test_login(username: str, password: str, db: Session = Depends(get_db)):
+    """Debug endpoint to test login via GET request"""
+    logger.info(f"Test login for username: {username}")
+    user_repo = UserRepository(db)
+    user = user_repo.get_by_username(username)
+
+    if not user:
+        return {"error": "User not found", "username": username}
+
+    if not verify_password(password, user.password_hash):
+        return {"error": "Incorrect password", "username": username}
+
+    access_token = create_access_token(data={"sub": user.username})
+    return {"success": True, "username": username, "access_token": access_token, "token_type": "bearer"}
+
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_active_user)):
     return current_user
